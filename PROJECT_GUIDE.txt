@@ -1,0 +1,180 @@
+SALES CHOREOGRAPHY AGENT - PROJECT GUIDE
+=========================================
+
+1. WHAT THIS PROJECT IS
+-----------------------
+This is a React + Vite frontend for a daily sales huddle assistant.
+
+The app has three workspace sections:
+
+- Dashboard: team metrics, pipeline-versus-target chart, and seller scoreboard
+- Recommendations: rule-based coaching flags for each seller
+- Huddle Script: a generated morning huddle brief with a copy button
+
+The app is fully client-side. It has no backend, database, CRM connection, login,
+or permanent data storage.
+
+
+2. DAILY ENTRY POINT
+--------------------
+The app starts on an upload screen every time it is opened or refreshed. The
+manager uploads the file containing that day's seller numbers.
+
+Supported file types:
+
+- .csv, parsed with PapaParse
+- .xlsx, parsed with SheetJS (the xlsx package)
+
+The upload can be completed in either of these ways:
+
+1. Drag the file onto the upload area.
+2. Click the upload area, then choose the file from the file browser.
+
+After a valid file is read, the app immediately opens the Dashboard. There is
+no confirmation step.
+
+The loaded workspace shows a confirmation such as:
+
+Loaded from daily-sales.csv · 5 sellers
+
+Use Upload new file in the top corner whenever the day's file needs to be
+replaced. The replacement returns to the upload screen and does not retain the
+previous file after a page refresh.
+
+
+3. REQUIRED DAILY FILE FORMAT
+-----------------------------
+The file must have one row per seller and these exact column names:
+
+seller_name,calls_made,target,pipeline_value,deals_closed,days_deal_stuck,last_activity
+
+Column definitions:
+
+- seller_name: seller's display name
+- calls_made: number of calls made today
+- target: seller's sales target in dollars
+- pipeline_value: current pipeline value in dollars
+- deals_closed: number of deals closed today
+- days_deal_stuck: number of days the longest stuck deal has been inactive
+- last_activity: latest activity description for the seller
+
+Example CSV:
+
+seller_name,calls_made,target,pipeline_value,deals_closed,days_deal_stuck,last_activity
+Maya Chen,31,180000,218000,3,2,Booked a technical discovery with Northstar
+Jordan Ellis,24,165000,121000,1,7,Sent proposal to Arclight Health
+
+Use Download sample template on the upload screen to download a ready-to-fill
+CSV template with the correct headers and an example row.
+
+Input cleanup supported by the app:
+
+- Leading and trailing whitespace is removed from text fields and headers.
+- Currency symbols, commas, percentage signs, and spaces are removed from
+  numeric values. For example, "$180,000" is accepted as 180000.
+- A blank last_activity value becomes "No activity recorded".
+
+
+4. VALIDATION AND ERRORS
+------------------------
+The app validates the file before displaying any dashboard data. An invalid
+file stays on the upload screen and shows a designed error message instead of
+a blank page or browser alert.
+
+Validation checks include:
+
+- The file extension must be .csv or .xlsx.
+- All required columns must be present.
+- seller_name must not be blank.
+- Numeric columns must contain non-negative numbers.
+- The file must contain at least one seller row.
+
+Errors identify the relevant row and column, for example:
+
+Row 4: pipeline_value must be a valid non-negative number.
+
+Fix the source file and upload it again. No partial data is loaded when a file
+contains validation errors.
+
+
+5. HOW THE APP CALCULATES DATA
+-------------------------------
+After upload, all calculations happen in the browser from the current file.
+The app calculates:
+
+- Total team pipeline
+- Total team target
+- Overall team attainment percentage
+- Deals closed today
+- Pipeline versus target by seller
+- Stuck-deal warnings
+- Pipeline coverage warnings
+- Outreach recommendations
+- Generated huddle script text
+
+The recommendation rules are:
+
+- More than 5 stuck days: show a high-priority escalation recommendation.
+- Pipeline below 70% of target: show a pipeline activity recommendation.
+- Calls below the team average: show an outreach recommendation.
+- If no rule is triggered: show an on-track recommendation.
+
+These rules run against the uploaded rows, not hardcoded demo sellers.
+
+
+6. USING THE THREE TABS
+-----------------------
+Dashboard
+
+- Review team attainment, total pipeline, and deals closed.
+- Compare each seller's pipeline with their target in the chart.
+- Scan the seller scoreboard for calls, attainment, and latest activity.
+
+Recommendations
+
+- Review the coaching signals grouped by seller.
+- High-priority stuck-deal flags use the red status treatment.
+- Pipeline and outreach cues use the amber treatment.
+- Sellers with no triggered rules receive a green on-track message.
+
+Huddle Script
+
+- Review the generated team pulse, top performer, attention items, and focus
+  areas.
+- Use Copy script to copy the brief for the morning meeting.
+
+
+7. RUNNING THE PROJECT
+----------------------
+From PowerShell, open the project folder and run:
+
+cd "C:\Users\ashok reddy\OneDrive\Desktop\Projects-In Talent-Smart\ Dead line project"
+npm install
+npm run dev
+
+Open the local URL printed by Vite, usually:
+
+http://localhost:5173/
+
+The dev server must remain running while using the app. Press Ctrl+C in the
+PowerShell window to stop it.
+
+For a production build and local preview, run:
+
+npm run build
+npm run preview
+
+
+8. CURRENT LIMITATIONS
+----------------------
+- Data is held only in browser memory for the current session.
+- Refreshing the page returns to the upload screen.
+- The app does not save daily history.
+- The app does not send files or sales data to a server.
+- There is no CRM synchronization, authentication, or multi-user access.
+- The production build may report a large JavaScript chunk warning because the
+  charting and spreadsheet parsing libraries are bundled client-side.
+
+For a production system, add a secure backend, authentication, CRM or database
+integration, historical snapshots, and server-side validation before storing
+business data.
